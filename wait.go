@@ -44,6 +44,17 @@ func (c *TestCluster) WaitForPod(ctx context.Context, namespace string, pod stri
 
 		pod := list.Items[0]
 
+		if state == "completed" {
+			switch pod.Status.Phase {
+			case corev1.PodSucceeded:
+				return true, nil
+			case corev1.PodFailed:
+				return false, fmt.Errorf("pod %s/%s failed", namespace, pod.Name)
+			default:
+				return false, nil
+			}
+		}
+
 		if len(pod.Status.ContainerStatuses) == 0 {
 			return false, nil
 		}
@@ -59,8 +70,6 @@ func (c *TestCluster) WaitForPod(ctx context.Context, namespace string, pod stri
 			return false, nil
 		case "running":
 			return pod.Status.ContainerStatuses[0].State.Running != nil, nil
-		case "completed":
-			return pod.Status.ContainerStatuses[0].State.Terminated != nil, nil
 		case "terminated":
 			return pod.Status.ContainerStatuses[0].State.Terminated != nil, nil
 
