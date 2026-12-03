@@ -289,6 +289,12 @@ func (c *TestCluster) WaitForState(ctx context.Context, namespace string, pod st
 func (c *TestCluster) WaitForPodByLabel(ctx context.Context, namespace string, labelSelector string) (*corev1.Pod, error)
 ```
 
+For `WaitForPod` and its `WaitForState` alias, `"completed"` waits for the
+pod's `Succeeded` phase: all containers have exited successfully and will not
+restart. A pod in `Failed` phase returns an error. The `"terminated"` state
+checks whether the first container has terminated, regardless of exit code or
+the state of other containers.
+
 ### Workloads
 
 ```go
