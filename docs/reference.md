@@ -12,17 +12,17 @@ type TestCluster struct {}
 
 ### ClusterProvider
 
-A `ClusterProvider` creates a cluster and performs the provider-specific operations behind `TestCluster` (image loading, exec, file copy, kubeconfig). Its methods are unexported, so only providers defined in this package can implement it. `K3sClusterProvider` is the provider shipped today.
+A `ClusterProvider` creates or connects to a cluster and performs the provider-specific operations behind `TestCluster` (image loading, exec, file copy, kubeconfig). External packages can implement this interface and pass it to `GetClusterWithProvider`, which wraps the returned `*kubernetes.Clientset` in a `*TestCluster`. `K3sClusterProvider` is the provider shipped in this package.
 
 ```go
 type ClusterProvider interface {
-    getCluster(t *testing.T, ctx context.Context) (*TestCluster, error)
-    getKubeConfig(ctx context.Context) ([]byte, error)
-    loadImages(ctx context.Context, images ...string) error
-    loadImagesWithPlatform(ctx context.Context, images []string, platform *ociv1.Platform) error
-    exec(ctx context.Context, cmd []string, opts ...CustomizeExecOption) (int, io.Reader, error)
-    copyFileToCluster(ctx context.Context, hostFilePath string, clusterFilePath string, fileMode int64) error
-    copyFileFromCluster(ctx context.Context, clusterFilePath string) (io.ReadCloser, error)
+    GetProviderCluster(t *testing.T, ctx context.Context) (*kubernetes.Clientset, error)
+    GetKubeConfig(ctx context.Context) ([]byte, error)
+    LoadImages(ctx context.Context, images ...string) error
+    LoadImagesWithPlatform(ctx context.Context, images []string, platform *ociv1.Platform) error
+    Exec(ctx context.Context, cmd []string, opts ...CustomizeExecOption) (int, io.Reader, error)
+    CopyFileToCluster(ctx context.Context, hostFilePath string, clusterFilePath string, fileMode int64) error
+    CopyFileFromCluster(ctx context.Context, clusterFilePath string) (io.ReadCloser, error)
 }
 ```
 

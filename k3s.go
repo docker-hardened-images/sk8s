@@ -110,7 +110,7 @@ func (p *K3sClusterProvider) Cluster() *k3s.K3sContainer {
 	return p.cluster
 }
 
-func (p *K3sClusterProvider) GetCluster(t *testing.T, ctx context.Context) (*TestCluster, error) {
+func (p *K3sClusterProvider) GetProviderCluster(t *testing.T, ctx context.Context) (*kubernetes.Clientset, error) {
 	options := ClusterOptions{
 		image:  defaultImage,
 		config: DefaultConfig,
@@ -219,14 +219,7 @@ func (p *K3sClusterProvider) GetCluster(t *testing.T, ctx context.Context) (*Tes
 		go watchAndLogPods(ctx, k8s)
 	}
 
-	tmpDir := t.TempDir()
-
-	cluster := TestCluster{
-		client: k8s,
-		tmpDir: tmpDir,
-	}
-
-	return &cluster, nil
+	return k8s, nil
 }
 
 func (c *K3sClusterProvider) GetKubeConfig(ctx context.Context) ([]byte, error) {
