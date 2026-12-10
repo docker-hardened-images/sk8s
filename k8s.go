@@ -29,7 +29,7 @@ type TestCluster struct {
 }
 
 type ClusterProvider interface {
-	GetCluster(t *testing.T, ctx context.Context) (*TestCluster, error)
+	GetProviderCluster(t *testing.T, ctx context.Context) (*kubernetes.Clientset, error)
 	GetKubeConfig(ctx context.Context) ([]byte, error)
 	LoadImages(ctx context.Context, images ...string) error
 	LoadImagesWithPlatform(ctx context.Context, images []string, platform *ociv1.Platform) error
@@ -43,13 +43,16 @@ func GetCluster(t *testing.T, ctx context.Context) (*TestCluster, error) {
 }
 
 func GetClusterWithProvider(t *testing.T, ctx context.Context, provider ClusterProvider) (*TestCluster, error) {
-	cluster, err := provider.GetCluster(t, ctx)
+	client, err := provider.GetProviderCluster(t, ctx)
 	if err != nil {
 		return nil, err
 	}
-	cluster.clusterProvider = provider
 
-	return cluster, nil
+	return &TestCluster{
+		clusterProvider: provider,
+		client:          client,
+		tmpDir:          t.TempDir(),
+	}, nil
 }
 
 func (c *TestCluster) Provider() ClusterProvider {
